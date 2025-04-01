@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensagem de Amor</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #ffe6e6; /* Tom de vermelho claro */
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            background-color: #ff6666;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s;
+            display: inline-block;
+        }
+        .button:hover {
+            background-color: #ff4d4d;
+            transform: scale(1.1);
+        }
+        .button:active {
+            transform: scale(1);
+        }
+
+        .message-box {
+            width: 300px;
+            height: 150px;
+            background-color: #ff4d4d; /* Fundo vermelho do quadradinho */
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white; /* Cor do texto no quadradinho */
+            overflow: hidden;
+            position: relative;
+            z-index: 2; /* Mantém o quadradinho acima dos corações */
+            margin-bottom: 20px;
+        }
+        .message {
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        .hearts-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1; /* Coloca os corações atrás do quadradinho */
+        }
+        .heart {
+            position: absolute;
+            color: red;
+            animation: floatUp 5s linear infinite;
+        }
+        @keyframes floatUp {
+            from {
+                transform: translateY(100vh) scale(1);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-10vh) scale(0.5);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" style="text-align: center;">
+        <div class="message-box">
+            <div class="message" id="message"></div>
+        </div>
+        <button class="button" id="start">Start</button>
+        <button class="button" id="next" style="display: none;">Next</button>
+        <button class="button" id="reset" style="display: none;">Reset</button>
+    </div>
+    <div class="hearts-container" id="hearts-container"></div>
+
+    <script>
+        const startBtn = document.getElementById("start");
+        const nextBtn = document.getElementById("next");
+        const resetBtn = document.getElementById("reset");
+        const messageBox = document.getElementById("message");
+        const heartsContainer = document.getElementById("hearts-container");
+
+        const messages = [
+            "De: Nicollas<br>Para: Alyce",
+            "Eu Te Amo<br>(porque você é o meu primeiro amor de verdade)",
+            "Eu Te Amo<br>(porque penso em um futuro ao seu lado)",
+            "Eu Te Amo<br>(porque quando estou com você, minha criança interior se sente segura e feliz)",
+            "Eu Te Amo<br>(porque vi algo em você que me faz querer-te proteger e cuidar)",
+            "Eu Te Amo<br>(porque teu sorriso cativa o meu)",
+            "Enfim, Eu Te Amo...",
+            "Com todo amor e carinho<br>Nicollas"
+        ];
+
+        let currentMessageIndex = 0;
+        let heartsInterval;
+
+        const showMessage = (index) => {
+            messageBox.innerHTML = messages[index];
+            messageBox.style.opacity = 1;
+        };
+
+        const hideMessage = () => {
+            messageBox.style.opacity = 0;
+        };
+
+        const createHeart = () => {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.textContent = "♥️️"; // Emoji de coração
+            heart.style.left = Math.random() * 100 + "vw"; // Posiciona os corações nas laterais
+            heart.style.fontSize = Math.random() * 30 + 10 + "px"; // Tamanhos aleatórios entre 10px e 100px
+            heart.style.animationDuration = Math.random() * 3 + 2 + "s"; // Duração aleatória entre 2s e 5s
+            heartsContainer.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 5000); // Remove o coração após 5 segundos
+        };
+
+        startBtn.addEventListener("click", () => {
+            startBtn.style.display = "none";
+            nextBtn.style.display = "inline-block";
+            showMessage(currentMessageIndex);
+        });
+
+        nextBtn.addEventListener("click", () => {
+            hideMessage();
+            setTimeout(() => {
+                currentMessageIndex++;
+                if (currentMessageIndex < messages.length) {
+                    showMessage(currentMessageIndex);
+
+                    // Inicia os corações ao clicar no botão Next pela primeira vez
+                    if (currentMessageIndex === 1 && !heartsInterval) {
+                        heartsInterval = setInterval(() => {
+                            for (let i = 0; i < 5; i++) { // Cria 5 corações a cada intervalo
+                                createHeart();
+                            }
+                        }, 300); // Gera corações a cada 300ms
+                    }
+                }
+
+                if (currentMessageIndex === messages.length - 1) {
+                    nextBtn.style.display = "none";
+                    resetBtn.style.display = "inline-block";
+                }
+            }, 1000);
+        });
+
+        resetBtn.addEventListener("click", () => {
+            resetBtn.style.display = "none";
+            startBtn.style.display = "inline-block";
+            currentMessageIndex = 0;
+            hideMessage();
+
+            // Para os corações
+            clearInterval(heartsInterval);
+            heartsInterval = null;
+
+            // Remove todos os corações da tela
+            heartsContainer.innerHTML = "";
+        });
+    </script>
+</body>
+</html>
